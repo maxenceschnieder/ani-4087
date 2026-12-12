@@ -1,0 +1,10 @@
+Ce qui change : Sur un vrai casque, seule la table de correspondance changerait, c'est-à-dire les lignes USAGE COMMANDE que lireTable() lit. Les actions sont déclarées une seule fois par leur intention (tirer SELECT, saisir GRAB, menu MENU), et la fonction jouer() ne fait que demander à la table quelle commande correspond à un usage. Avec un casque, cette table n'est plus écrite par nous : c'est le pilote du casque qui l'établit, avec les préférences de l'utilisateur, et le backend qui fait la traduction. La preuve est dans la sortie : la souris (SOURIS_G, SOURIS_D) et le clavier (ESPACE, E) donnent exactement les mêmes six lignes d'images, et IDENTIQUES OUI.
+
+Aucun nom de bouton : Le code de correspondance.cpp ne nomme aucun bouton. Hors de la table, le seul endroit où un usage rencontre une commande est cette ligne de jouer() :
+
+    const auto it = table.find(actions[a].usage);
+    const bool maintenant = (it != table.end()) && tenues.count(it->second) > 0;
+
+On cherche l'usage de l'action dans la table, puis on regarde si la commande trouvée est tenue. Il n'y a nulle part "SOURIS_G", "ESPACE" ou "TAB" dans le programme : ces mots n'existent que dans l'entrée. Le reste du code manipule des noms d'actions (tirer, saisir, menu) et des usages, jamais du matériel.
+
+L'action inactive : saisir_g, liée à GRAB_LEFT, est inactive dans les deux tables : aucune des deux ne dit quelle commande correspond à cet usage. Elle ne fait donc jamais d'appui, quelles que soient les touches tenues, et rien dans les lignes d'images ne le signale : elle ressemble simplement à une main gauche qui ne saisit jamais. C'est pourquoi le programme écrit une ligne INACTIVE saisir_g au début de chaque table : c'est le journal du démarrage conseillé par le cours. Sur un casque, une action sans liaison rendrait active à faux et current à faux en permanence : un bouton qu'on croirait relâché pour toujours, sans aucun message.

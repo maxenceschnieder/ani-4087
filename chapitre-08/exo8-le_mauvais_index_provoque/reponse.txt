@@ -1,0 +1,17 @@
+Images paires et impaires : Avec deux images et la caméra qui avance de 10 mm par trame, les trames impaires (mode D, index lu après la libération) montrent la trame qu'elles viennent de peindre : 10, 30, 50, 70. Les trames paires (mode P, index lu avant la libération) montrent l'image de la trame d'avant : la trame 2 montre encore 10, la 4 encore 30, la 6 encore 50, la 8 encore 70. La position affichée avance donc par à-coups : un saut de 20 mm, puis un saut de 0, puis 20, puis 0. Le mouvement réel est régulier, 10 mm par trame. Le bilan le résume : SAUT MIN 0, SAUT MAX 20, TREMBLE OUI. À 72 images par seconde, cette alternance d'une image figée et d'une image qui saute double se voit comme un léger tremblement, pas comme une erreur.
+
+Avec une seule image : Relancé avec n égal à 1 (1 8 0 10, puis DPDPDPDP), le programme sort :
+1 10 -
+2 20 10
+3 30 10
+4 40 10
+5 50 10
+6 60 10
+7 70 10
+8 80 10
+SAUT MIN 10
+SAUT MAX 10
+TREMBLE NON
+Avec une seule image, (prochaine + n - 1) % n vaut toujours 0, avant comme après la libération : le modulo ramène tout à zéro. Les trois modes désignent donc le même emplacement, celui que l'on vient de peindre, et chaque trame montre sa propre position, 10 mm plus loin que la précédente. La faute du mode P disparaît complètement. C'est exactement ce qui la cache sur le simulateur, qui tourne avec une seule image : le code fautif y marche, et il ne cassera que sur un casque dont le runtime donne deux ou trois images.
+
+La bonne lecture : Il faut lire l'index de la dernière image relâchée après ReleaseImage, c'est le mode D. ReleaseImage rend l'image et avance sur la suivante : reculer ensuite d'un cran, (prochaine + n - 1) % n, désigne l'image que l'on vient de peindre. Lu avant, le même calcul désigne l'image de la trame d'avant. Avec le mode D à toutes les trames et deux images, chaque trame montre sa propre position, et le saut reste de 10 mm partout : plus de tremblement. L'index emprunté (mode A) donne ici le même résultat, mais l'interface demande de soumettre la dernière image relâchée, par GetLastReleasedIndex, appelé après ReleaseImage.

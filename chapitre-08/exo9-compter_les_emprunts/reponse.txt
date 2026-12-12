@@ -1,0 +1,16 @@
+La relation : Chaque emprunt réussi doit finir par une libération. Dans une boucle juste, à la fin de chaque trame, REUSSIES est égal à LIBERATIONS : l'écart vaut 0. Pendant une trame, entre AcquireImage et ReleaseImage, l'écart vaut 1 : une image est encore empruntée, c'est normal, et c'est le seul cas où l'écart peut être non nul sans faute. Un écart de 1 qui reste à 1 d'une trame à l'autre est une fuite. Ici, ECART 1 en fin de boucle vient de la trame 5 (FUITE) : l'image empruntée n'a jamais été rendue. Les emprunts refusés, eux, n'entrent pas dans la relation : ils n'ont rien emprunté, donc rien à rendre. On en compte 6 : le second emprunt de la trame 3 (DOUBLE), qui ne coûte rien à la chaîne, et les cinq trames 6 à 10, toutes BLOQUEE après la fuite : plus aucune ne dessine.
+
+Mes trois nombres : J'ai instrumenté ma boucle de rendu avec les trois compteurs et je l'ai fait tourner une minute. Résultat : emprunts réussis [nombre], emprunts refusés [nombre], libérations [nombre], soit un écart de [écart]. [Phrase qui interprète ces trois nombres : par exemple, si l'écart vaut 0 et qu'aucun emprunt n'est refusé, la boucle respecte la discipline ; s'il vaut 1, la minute s'est arrêtée pendant une trame, entre l'emprunt et la libération.]
+
+Le chemin qui fuit : Le chemin qui fuit est une sortie anticipée entre l'emprunt et la libération. Dans le programme, c'est la trame sortie :
+
+    if (!chaine.Acquire()) {
+        std::cout << t << " BLOQUEE\n";
+        continue;
+    }
+    if (chemin == "sortie") {
+        std::cout << t << " FUITE\n";
+        continue;          // l'image n'est jamais rendue
+    }
+
+Dans une vraie boucle de rendu, c'est le même motif : on emprunte l'image, puis un test échoue (les vues ne sont pas disponibles, une ressource manque) et la boucle fait continue ou return avant ReleaseImage. Une seule fois suffit : la chaîne garde son image empruntée, chaque AcquireImage suivant est refusé, et plus rien ne se dessine, sans plantage. Le remède est le même que pour la fin de trame : rendre l'image dans le destructeur d'un objet créé juste après l'emprunt, pour qu'aucun chemin ne puisse l'oublier.
