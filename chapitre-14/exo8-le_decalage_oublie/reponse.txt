@@ -1,0 +1,9 @@
+Ce qu'on entend : Aux images 4 à 6, le visiteur a avancé de quatre mètres au manche. Il a même dépassé la source, qui est maintenant à 1 m derrière lui (AVEC 1000). L'auditeur SANS, lui, n'a pas bougé : il entend la source toujours à 3 m, au même volume qu'au départ (SANS 3000, 3001, 3000). Le son reste au loin, collé devant, alors que les yeux montrent l'objet qui passe à côté et s'éloigne derrière. Pire, le côté s'inverse quand la tête tourne. À l'image 5, la tête a tourné d'un quart de tour : l'auditeur juste entend la source à GAUCHE, l'auditeur SANS à DROITE. À l'image 6, c'est l'inverse : DROITE pour l'un, GAUCHE pour l'autre. Le son ment sur la distance et sur le côté, et l'écart atteint 2 m (ECART_MAX 2000).
+
+La correction : La position de l'auditeur est la position de la tête plus le décalage de monde, la même somme que pour la caméra :
+
+    auditeur.SetPosition(tete.position + decalageMonde);
+
+C'est ce que fait decalage.cpp avec avecX = hx + decalageX et avecZ = hz + decalageZ. Le décalage s'ajoute à l'auditeur, pas à la source, et il est mis à jour avant tout autre calcul de l'image.
+
+Pourquoi personne ne le signale : Rien n'est invalide. La position de la tête rendue par le casque est juste, et le module audio reçoit une position d'auditeur parfaitement légale, quelque part dans la salle. Il n'a aucun moyen de savoir qu'un décalage de monde existe : c'est l'application seule qui le connaît. Aucune fonction n'échoue, aucun nombre n'est infini ni négatif, et le son continue de jouer, spatialisé et atténué normalement. Seule la perception est fausse. Ce genre d'écart passe aussi facilement inaperçu à l'essai : on regarde l'image, qui est juste, et une source un peu trop loin ou du mauvais côté ne fait pas planter grand-chose. Il faut le comparer à ce qu'on voit pour le remarquer.
